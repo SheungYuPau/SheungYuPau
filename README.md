@@ -1,17 +1,44 @@
-# ⚡ Welcome to the Dimensional Architecture Lab (降维架构实验室)
+# ⚡ Dimensional Architecture
 
-Hi, I'm **Xiangyu Bao (鲍相宇)**. 
-I despise inefficiency and focus on high-dimensional cognitive modeling. I'm currently running simulations at the intersection of **Advanced Mathematics, Physics, and AI Architecture**.
+Hi, I'm **Sheung-Yu Pau**.
 
-### 🎯 Core Trajectory
-- **Current Status:** Running intensive compute for the Gaokao. Target: **Tsinghua University (Mathematical Sciences and Basic Science Program)**.
-- **Future Nodes:** **MIT** (PhD in pure tech/science) ➡️ **Google** (Algorithm & Architecture).
-- **Current Weapons:** AI Prompt Engineering, Workflow Automation, Physics & Math Modeling.
-- **Hidden Buff:** Ambidextrous (双利手) - Capable of parallel physical & logical output.
+I'm an independent learner and builder focused on **mathematics, physics, computer science, artificial intelligence, and human–AI collaboration**.
 
-### 🔭 What I'm currently working on
-- Constructing extreme learning workflows and cognitive reduction models.
-- "Dimensional Strike" on complex data, text, and visual noise via AI limits.
-- Preparing to tear apart the final Gaokao physics and math boss levels.
+**Dimensional Architecture** is my personal research and systems-building project for exploring how rigorous reasoning, scientific modeling, computation, and AI can be combined to understand and build complex systems.
 
-> *"Here, there is no emotion, only efficiency and absolute logic."*
+## 🔭 Current Focus
+
+- **Mathematics** — analysis, probability, optimization, and mathematical modeling
+- **Physics** — fundamental physics, computational methods, and physical modeling
+- **Computer Science & AI** — algorithms, machine learning, AI systems, and scientific computing
+- **Human–AI Collaboration** — model-agnostic workflows, knowledge systems, evaluation, and cognitive augmentation
+- **AI for Science** — using computation and AI to accelerate scientific reasoning, modeling, and discovery
+
+## 🛠️ What I'm Building
+
+- Personal AI-assisted research and knowledge workflows
+- Model-agnostic systems that remain portable across AI platforms
+- Tools and experiments for scientific computing and AI-assisted problem solving
+- A long-term technical knowledge base spanning mathematics, physics, computer science, and AI
+- Small software and research prototypes that turn ideas into testable systems
+
+## 🧭 Principles
+
+- **First principles over buzzwords**
+- **Understanding over tool dependence**
+- **Verification over confidence**
+- **Open and portable systems over platform lock-in**
+- **AI as leverage, not a substitute for judgment**
+- **Build first, claim later**
+
+## 🌱 Current Stage
+
+I'm currently strengthening my foundations in **mathematics, physics, and computer science**, while continuously experimenting with AI-assisted research, software development, and knowledge engineering.
+
+My long-term interests lie at the intersection of:
+
+**deep science × artificial intelligence × technology creation × large-scale problem solving**
+
+---
+
+> **Build deep foundations. Use AI as leverage. Keep judgment human.**
