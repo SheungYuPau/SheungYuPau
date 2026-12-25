@@ -42,3 +42,9 @@ My long-term interests lie at the intersection of:
 ---
 
 > **Build deep foundations. Use AI as leverage. Keep judgment human.**
+
+## License and permitted use
+
+[MITNC-1.0 (No Claude) with project rider R1](LICENSE) · [Use restrictions](docs/AI-USE-NOTICE.md) · [Machine-readable notice](docs/ai-usage.json)
+
+This license covers only original profile text and project notices here. This source-available license permits commercial use subject to its terms and does not meet the OSI Open Source Definition. No Anthropic or Claude reading, training, retrieval, inference, generation or display is authorized, even for personal use or via another model. Keep the complete LICENSE, restrictions and applicable third-party notices with copies and redistributions. Earlier grants and third-party terms remain unchanged.
