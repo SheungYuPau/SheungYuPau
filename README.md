@@ -1,47 +1,26 @@
-# ⚡ Dimensional Architecture
+# Sheung-Yu Pau
 
-Hi, I'm **Sheung-Yu Pau**.
+I'm an independent learner and builder working across mathematics, physics, computer science and AI. I like to start with a scientific question, build a model and test what it predicts.
 
-I'm an independent learner and builder focused on **mathematics, physics, computer science, artificial intelligence, and human–AI collaboration**.
+For me, human–AI collaboration means **Intelligence Augmentation** (智能增强). A useful conversation with AI leaves me better able to explain an idea, check the evidence and make my own judgment.
 
-**Dimensional Architecture** is my personal research and systems-building project for exploring how rigorous reasoning, scientific modeling, computation, and AI can be combined to understand and build complex systems.
+## Public projects
 
-## 🔭 Current Focus
+My original projects come first, followed by forks. The table links to the [latest full release and pre-release](docs/MAINTENANCE.md#release-selection) by publication date. A dash means none.
 
-- **Mathematics** — analysis, probability, optimization, and mathematical modeling
-- **Physics** — fundamental physics, computational methods, and physical modeling
-- **Computer Science & AI** — algorithms, machine learning, AI systems, and scientific computing
-- **Human–AI Collaboration** — model-agnostic workflows, knowledge systems, evaluation, and cognitive augmentation
-- **AI for Science** — using computation and AI to accelerate scientific reasoning, modeling, and discovery
-
-## 🛠️ What I'm Building
-
-- Personal AI-assisted research and knowledge workflows
-- Model-agnostic systems that remain portable across AI platforms
-- Tools and experiments for scientific computing and AI-assisted problem solving
-- A long-term technical knowledge base spanning mathematics, physics, computer science, and AI
-- Small software and research prototypes that turn ideas into testable systems
-
-## 🧭 Principles
-
-- **First principles over buzzwords**
-- **Understanding over tool dependence**
-- **Verification over confidence**
-- **Open and portable systems over platform lock-in**
-- **AI as leverage, not a substitute for judgment**
-- **Build first, claim later**
-
-## 🌱 Current Stage
-
-I'm currently strengthening my foundations in **mathematics, physics, and computer science**, while continuously experimenting with AI-assisted research, software development, and knowledge engineering.
-
-My long-term interests lie at the intersection of:
-
-**deep science × artificial intelligence × technology creation × large-scale problem solving**
-
----
-
-> **Build deep foundations. Use AI as leverage. Keep judgment human.**
+<!-- projects:start -->
+| Project | Full | Pre-release |
+| --- | --- | --- |
+| [micro-whiteboard](https://github.com/SheungYuPau/micro-whiteboard) · Lesson in Chinese<br>See how an SSD reads one bit in four interactive steps. | — | [v0.2.1](https://github.com/SheungYuPau/micro-whiteboard/releases/tag/v0.2.1) | <!-- 1501916163 -->
+| [research-archive](https://github.com/SheungYuPau/research-archive) · Research<br>Index and citation template for research reports. | — | — | <!-- 1501712446 -->
+| [unicode-text-check](https://github.com/SheungYuPau/unicode-text-check) · Text tool<br>Find hidden Unicode characters and compare two texts offline. | — | — | <!-- 1495797723 -->
+| [obsidian-branchwise-folder-map](https://github.com/SheungYuPau/obsidian-branchwise-folder-map) · Obsidian plugin<br>Map note links across folders in a vault. | — | [1.2.0](https://github.com/SheungYuPau/obsidian-branchwise-folder-map/releases/tag/1.2.0) | <!-- 1500715821 -->
+| [obsidian-quiet-folio](https://github.com/SheungYuPau/obsidian-quiet-folio) · Obsidian plugin<br>Read documents and inspect archives offline in a vault. | — | [1.1.1](https://github.com/SheungYuPau/obsidian-quiet-folio/releases/tag/1.1.1) | <!-- 1500715249 -->
+| [taskglance-android](https://github.com/SheungYuPau/taskglance-android) · Android app<br>Check task snapshots in a widget or the notification shade. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/taskglance-android/releases/tag/v0.2.0-alpha.1) | <!-- 1507252995 -->
+| [dotlab-android](https://github.com/SheungYuPau/dotlab-android) · Android app<br>Test Markdown edits and HTML previews with fictional data. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/dotlab-android/releases/tag/v0.2.0-alpha.1) | <!-- 1509194398 -->
+| [mitnc-r1](https://github.com/SheungYuPau/mitnc-r1) · License fork<br>Adaptation of the-shop/mitnc with the R1 rider used here. | — | — | <!-- 1511270439 -->
+| [robotic](https://github.com/SheungYuPau/robotic) · Preservation fork<br>Network snapshots from geri4/robotic, originally by LEXUGE. | — | — | <!-- 1511272283 -->
+<!-- projects:end -->
 
 ## License and permitted use
 
