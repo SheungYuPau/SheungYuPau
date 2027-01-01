@@ -22,7 +22,17 @@ USER = f"/users/{OWNER}"
 WEB = f"https://github.com/{OWNER}/"
 START = b"<!-- projects:start -->"
 END = b"<!-- projects:end -->"
-HEADER = "| Project | Full | Pre-release |\n| --- | --- | --- |\n"
+FILES = {"en": "README.md", "zh": "README.zh-CN.md"}
+HEADER = {
+    "en": "| Project | Latest regular release | Latest pre-release |\n",
+    "zh": "| 项目 | 最新正式版 | 最新预发行版 |\n",
+}
+NO_REGULAR = {
+    "en": "**None of the listed projects has a regular release yet.**\n\n",
+    "zh": "**目前，以下项目均未发布正式版。**\n\n",
+}
+UNKNOWN = {"en": ["Unclassified", "Purpose pending review."], "zh": ["待分类", "用途待核实。"]}
+DIVIDER = "| --- | --- | --- |\n"
 
 
 class Invalid(Exception):
@@ -117,7 +127,7 @@ def literal(value):
     # Numeric entities survive GFM tables while keeping delimiters out of the source.
     require(isinstance(value, str) and value.strip())
     require(all(not unicodedata.category(c).startswith("C") for c in value))
-    return "".join(c if c.isalnum() or c in " .,-/" else f"&#{ord(c)};" for c in value)
+    return "".join(c if c.isalnum() or c in " .,-/，。、" else f"&#{ord(c)};" for c in value)
 
 
 def releases(repo):
@@ -154,86 +164,129 @@ def render(repos, catalog):
     def rank(repo):
         return repo.fork, order.get(repo.id, len(order)), repo.name.lower()
 
-    table = HEADER
+    rows = {lang: [] for lang in FILES}
     for repo in sorted(repos.values(), key=rank):
         group = forks if repo.fork else originals
-        entry = group.get(str(repo.id), ["Unclassified", "Purpose pending review."])
-        require(isinstance(entry, list) and len(entry) == 2)
-        category, purpose = entry
-        labels = [literal(category)]
-        if repo.fork:
-            labels[0] += " fork"
-        if repo.archived:
-            labels.append("archived")
+        entry = group.get(str(repo.id), UNKNOWN)
+        require(isinstance(entry, dict) and entry.keys() == FILES.keys())
         title = f"[{literal(repo.name)}]({WEB}{repo.name})"
-        details = " · ".join(labels)
-        stable, preview = releases(repo)
-        table += (f"| {title} · {details}<br>{literal(purpose)} "
-                  f"| {stable} | {preview} | <!-- {repo.id} -->\n")
-    return table
+        regular, preview = releases(repo)  # Once per repository, shared by both pages.
+        for lang in FILES:
+            require(isinstance(entry[lang], list) and len(entry[lang]) == 2)
+            category, purpose = map(literal, entry[lang])
+            if repo.fork:
+                category += " fork" if lang == "en" else "（fork）"
+            if repo.archived:
+                category += " · archived" if lang == "en" else " · 已归档"
+            rows[lang].append(f"| {title} · {category}<br>{purpose} "
+                              f"| {regular} | {preview} | <!-- {repo.id} -->\n")
+    return {lang: table(lang, values) for lang, values in rows.items()}
 
 
-def prune(body, repos):
-    # A removal pass never creates new rows or changes a release cell.
-    require(body.startswith(HEADER))
-    keep = HEADER
-    for row in body[len(HEADER):].splitlines(keepends=True):
-        match = re.fullmatch(r"\| \[.+?\]\((https://github\.com/[^)]+)\) .+ \| <!-- (\d+) -->\n", row)
+def table(lang, rows):
+    empty = rows and all(row.split(" | ")[1] == "—" for row in rows)
+    note = NO_REGULAR[lang] if empty else ""
+    return note + HEADER[lang] + DIVIDER + "".join(rows)
+
+
+def rows_of(lang, body):
+    note, text = body.split(HEADER[lang] + DIVIDER)
+    require(note in ("", NO_REGULAR[lang]))
+    rows = text.splitlines(keepends=True)
+    require(table(lang, rows) == body)
+    for row in rows:
+        match = re.fullmatch(
+            r"\| (\[[^|]+\]\((https://github\.com/[^)]+)\)) · [^|]+ \| "
+            r"([^|]+) \| ([^|]+) \| <!-- (\d+) -->\n", row)
         require(match)
-        repo = repos.get(int(match[2]))
-        if repo and match[1] == WEB + repo.name:
-            keep += row
-    return keep
+        title, url, regular, preview, key = match.groups()
+        yield int(key), url, (title, regular, preview), row
 
 
-def update(mode, root=ROOT):
-    readme = root / "README.md"
-    require(not readme.is_symlink() and readme.is_file())
-    original = readme.read_bytes()
+def signature(lang, body):
+    return [(key, cells) for key, _, cells, _ in rows_of(lang, body)]
+
+
+def prune(lang, body, repos):
+    # Only remove absent ID/URL pairs. Never derive release cells from a failed query.
+    keep = [row for key, url, _, row in rows_of(lang, body)
+            if key in repos and url == WEB + repos[key].name]
+    return table(lang, keep)
+
+
+def split_page(original, other):
     require(original.count(START) == original.count(END) == 1)
     left, rest = original.split(START)
-    require(END in rest)
+    require(END in rest and f"]({other})".encode() in left)
     block, right = rest.split(END)
     nl = b"\r\n" if block.startswith(b"\r\n") else b"\n"
     require(left.endswith(nl) and right.startswith(nl) and block.startswith(nl) and block.endswith(nl))
     body = block[len(nl):].replace(nl, b"\n").decode("utf-8")
+    return left + START + nl, body, END + right, nl
+
+
+def install(paths, originals, results):
+    # Prepare both files before touching either. Restore the first if the second fails.
+    changed = [lang for lang in FILES if originals[lang] != results[lang]]
+    with tempfile.TemporaryDirectory(dir=paths["en"].parent) as tmp:
+        for lang in changed:
+            for ext, content in ((".new", results[lang]), (".old", originals[lang])):
+                stage = Path(tmp) / (lang + ext)
+                stage.write_bytes(content)
+                stage.chmod(stat.S_IMODE(paths[lang].stat().st_mode))
+        installed = []
+        try:
+            for lang in FILES:
+                require(not paths[lang].is_symlink() and paths[lang].read_bytes() == originals[lang])
+                if lang in changed:
+                    os.replace(Path(tmp) / (lang + ".new"), paths[lang])
+                    installed.append(lang)
+        except (OSError, Invalid):
+            for lang in installed:
+                if paths[lang].read_bytes() == results[lang]:
+                    os.replace(Path(tmp) / (lang + ".old"), paths[lang])
+            raise
+
+
+def update(mode, root=ROOT):
+    paths = {lang: root / name for lang, name in FILES.items()}
+    require(all(path.is_file() and not path.is_symlink() for path in paths.values()))
+    originals = {lang: path.read_bytes() for lang, path in paths.items()}
+    parts = {lang: split_page(data, FILES["zh" if lang == "en" else "en"])
+             for lang, data in originals.items()}
+    if mode == "pair":
+        require(signature("en", parts["en"][1]) == signature("zh", parts["zh"][1]))
+        print("Project links and both release columns agree.")
+        return 0
     repos = inventory("asc")
     if mode == "prune":
-        new = prune(body, repos)
+        bodies = {lang: prune(lang, parts[lang][1], repos) for lang in FILES}
     else:
-        catalog = json.loads((root / "projects.json").read_bytes())
-        new = render(repos, catalog)
+        bodies = render(repos, json.loads((root / "projects.json").read_bytes()))
+    require(signature("en", bodies["en"]) == signature("zh", bodies["zh"]))
     verify(repos)
-    result = left + START + nl + new.encode().replace(b"\n", nl) + END + right
-    if result == original:
-        print("Project table is current.")
+    results = {lang: left + bodies[lang].encode().replace(b"\n", nl) + right
+               for lang, (left, _, right, nl) in parts.items()}
+    if results == originals:
+        print("Both project tables are current.")
         return 0
     if mode == "check":
-        print("Project table needs an update.")
+        print("Project tables need an update.")
         return 1
-    with tempfile.NamedTemporaryFile(dir=root, delete=False) as tmp:
-        path = Path(tmp.name)
-        try:
-            tmp.write(result)
-            tmp.close()
-            path.chmod(stat.S_IMODE(readme.stat().st_mode))
-            require(readme.read_bytes() == original)
-            os.replace(path, readme)
-        finally:
-            path.unlink(missing_ok=True)
-    print("Project table updated.")
+    install(paths, originals, results)
+    print("Project tables updated.")
     return 0
 
 
 def main(root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("check", "write", "prune"))
+    parser.add_argument("mode", choices=("check", "write", "prune", "pair"))
     try:
         return update(parser.parse_args().mode, root)
     except HTTPError as error:
-        print(f"GitHub HTTP {error.code}. No write. Check availability or rate limits.", file=sys.stderr)
-    except (Invalid, HTTPException, OSError, KeyError, TypeError, ValueError, OverflowError, AttributeError):
-        print("Incomplete or inconsistent data. No write.", file=sys.stderr)
+        print(f"GitHub HTTP {error.code}. Check availability or rate limits.", file=sys.stderr)
+    except (Invalid, HTTPException, OSError, KeyError, IndexError, TypeError, ValueError, OverflowError, AttributeError):
+        print("Incomplete or inconsistent data. Check the input and both files.", file=sys.stderr)
     return 2
 
 

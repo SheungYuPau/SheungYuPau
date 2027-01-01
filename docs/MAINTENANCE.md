@@ -2,34 +2,36 @@
 
 ## Release selection
 
-The two columns in the [profile](../README.md) use [GitHub Releases](https://docs.github.com/en/rest/releases/releases#list-releases). For each repository the generator checks every page, drops drafts, and groups published records by the boolean `prerelease` flag. False goes under **Full**, true under **Pre-release**. The most recent `published_at` instant in UTC wins independently in each group. A tie goes to the higher numeric release ID. An em dash means the completed query found nothing in that group.
+The two columns in the [English](../README.md) and [Chinese](../README.zh-CN.md) profiles use [GitHub Releases](https://docs.github.com/en/rest/releases/releases#list-releases). For each repository the generator checks every page, drops drafts, and groups published records by the boolean `prerelease` flag. False goes under **Latest regular release**, true under **Latest pre-release**. The most recent `published_at` instant in UTC wins independently in each group. A tie goes to the higher numeric release ID. An em dash means the completed query found nothing in that group. Both pages show a notice when all listed projects lack a regular release. The first regular release removes it. The labels reflect publication status alone.
 
 A numeric tag can be a pre-release. A backport published today can outrank a higher version published yesterday. The GitHub “Latest” badge, tag order, commit date, README claims and package versions do not decide either column. Withdrawing a release reveals the next published record in that channel. Moving a release between channels is picked up on the next successful run.
 
 ## Local use
 
-Run from the repository root with Python 3.11 or newer. Only the tests are offline.
+Run from the repository root with Python 3.11 or newer. The tests and the pair check run offline.
 
 ```sh
 python3 -I -B -m unittest discover -s tests
 python3 -I -B scripts/profile.py prune
 python3 -I -B scripts/profile.py write
 python3 -I -B scripts/profile.py check
-git diff -- README.md
+python3 -I -B scripts/profile.py pair
+git diff -- README.md README.zh-CN.md
 ```
 
 - `prune` removes rows whose public repository ID and URL no longer match. It makes no release requests. Use it first for urgent removals.
-- `write` rebuilds the whole table between the two project markers, preserving surrounding bytes. It replaces the file atomically only after validation. Keep all manual text outside those markers.
+- `write` rebuilds the whole table between the two project markers, preserving surrounding bytes. Both languages use a single set of release records. The generator stages both outputs, replaces each file atomically and attempts to restore the first on a second-file error. A crash can still interrupt the pair. Keep all manual text outside the markers.
+- `pair` checks reciprocal language links, ordered project IDs, repository links, release labels and destinations in both languages, plus the no-release notice. Run `write` to repair generated drift. A single Git commit carries the validated changes. Review the translations manually.
 - `check` reads without writing. Exit 0 means current, 1 means a change is available. Exit 2 indicates an error. Do not publish stale results without reviewing them.
-- A failed pass leaves its input intact. If the release pass fails after successful pruning, the workflow can still save verified removals and reports a failed run. On a rate limit, wait for reset before retrying. Investigate repeated failures before changing any permissions.
+- API errors stop a pass before either file is written. If the release pass fails after successful pruning, the workflow can still save verified removals and reports a failed run. On a rate limit, wait for reset before retrying. Investigate repeated failures before changing any permissions.
 
 ## Coverage and classifications
 
 The script queries the [public user repositories endpoint](https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user) without credentials. It requires public visibility, a false private flag and matching ownership. It checks the profile identity, public count and two independently ordered lists. It never looks up an absent project by a remembered name. Fork and archive flags come from GitHub. The account and profile repository IDs are identity checks. There is no list of permitted project IDs.
 
-[projects.json](../projects.json) provides optional editorial labels, short descriptions and ordering, keyed by immutable public repository ID. A project without a matching entry appears automatically as **Unclassified**. Check its public README, license and, for actual dependencies, its manifest before adding a plain-text pair of category and purpose to the relevant group. Reserve `original` for verified first-party projects. Shared hosts such as Obsidian and Android describe the audience and platform. They imply no dependency between projects. The linked projects retain their own rights and third-party notices.
+[projects.json](../projects.json) provides optional editorial labels, short descriptions and ordering, keyed by immutable public repository ID. A project without a matching entry appears automatically as **Unclassified** in English and **待分类** in Chinese. Check its public README, license and, for actual dependencies, its manifest before adding one entry with both `en` and `zh` fields in the relevant group. Each field contains a plain-text pair of category and purpose. Reserve `original` for verified first-party projects. Shared hosts such as Obsidian and Android describe the audience and platform. They imply no dependency between projects. The linked projects retain their own rights and third-party notices.
 
-Keep project slugs, release tags, URLs and unpublished plans out of the catalog. Credit upstream authors where appropriate. Delete obsolete descriptions when retiring projects. The automatic pass only edits README.md. Previously public history, copies and caches can survive removal. For a planned visibility change, pause the workflow and remove the row and any identifying descriptions in advance. After the change, verify the public page and run a fresh pass before resuming. A static page cannot guarantee instant withdrawal during API outages or scheduling delays.
+Keep project slugs, release tags, URLs and unpublished plans out of the catalog. Credit upstream authors where appropriate. Delete obsolete descriptions when retiring projects. The automatic pass only edits the two README tables and their release notices. Previously public history, copies and caches can survive removal. For a planned visibility change, pause the workflow and remove the row in both languages and any identifying descriptions in advance. After the change, verify the public page and run a fresh pass before resuming. A static page cannot guarantee instant withdrawal during API outages or scheduling delays.
 
 ## Operation and rollback
 

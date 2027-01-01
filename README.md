@@ -1,25 +1,29 @@
 # Sheung-Yu Pau
 
+[简体中文](README.zh-CN.md)
+
 I'm an independent learner and builder working across mathematics, physics, computer science and AI. I like to start with a scientific question, build a model and test what it predicts.
 
 For me, human–AI collaboration means **Intelligence Augmentation** (智能增强). A useful conversation with AI leaves me better able to explain an idea, check the evidence and make my own judgment.
 
 ## Public projects
 
-My original projects come first, followed by forks. The table links to the [latest full release and pre-release](docs/MAINTENANCE.md#release-selection) by publication date. A dash means none.
+My original projects come first, followed by forks. The [release columns](docs/MAINTENANCE.md#release-selection) use GitHub’s publication dates and pre-release flag. A dash means no public release in that column.
 
 <!-- projects:start -->
-| Project | Full | Pre-release |
+**None of the listed projects has a regular release yet.**
+
+| Project | Latest regular release | Latest pre-release |
 | --- | --- | --- |
-| [micro-whiteboard](https://github.com/SheungYuPau/micro-whiteboard) · Lesson in Chinese<br>See how an SSD reads one bit in four interactive steps. | — | [v0.2.1](https://github.com/SheungYuPau/micro-whiteboard/releases/tag/v0.2.1) | <!-- 1501916163 -->
-| [research-archive](https://github.com/SheungYuPau/research-archive) · Research<br>Index and citation template for research reports. | — | — | <!-- 1501712446 -->
-| [unicode-text-check](https://github.com/SheungYuPau/unicode-text-check) · Text tool<br>Find hidden Unicode characters and compare two texts offline. | — | — | <!-- 1495797723 -->
-| [obsidian-branchwise-folder-map](https://github.com/SheungYuPau/obsidian-branchwise-folder-map) · Obsidian plugin<br>Map note links across folders in a vault. | — | [1.2.0](https://github.com/SheungYuPau/obsidian-branchwise-folder-map/releases/tag/1.2.0) | <!-- 1500715821 -->
-| [obsidian-quiet-folio](https://github.com/SheungYuPau/obsidian-quiet-folio) · Obsidian plugin<br>Read documents and inspect archives offline in a vault. | — | [1.1.1](https://github.com/SheungYuPau/obsidian-quiet-folio/releases/tag/1.1.1) | <!-- 1500715249 -->
-| [taskglance-android](https://github.com/SheungYuPau/taskglance-android) · Android app<br>Check task snapshots in a widget or the notification shade. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/taskglance-android/releases/tag/v0.2.0-alpha.1) | <!-- 1507252995 -->
-| [dotlab-android](https://github.com/SheungYuPau/dotlab-android) · Android app<br>Test Markdown edits and HTML previews with fictional data. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/dotlab-android/releases/tag/v0.2.0-alpha.1) | <!-- 1509194398 -->
-| [mitnc-r1](https://github.com/SheungYuPau/mitnc-r1) · License fork<br>Adaptation of the-shop/mitnc with the R1 rider used here. | — | — | <!-- 1511270439 -->
-| [robotic](https://github.com/SheungYuPau/robotic) · Preservation fork<br>Network snapshots from geri4/robotic, originally by LEXUGE. | — | — | <!-- 1511272283 -->
+| [micro-whiteboard](https://github.com/SheungYuPau/micro-whiteboard) · Interactive lessons<br>Explore technical concepts in Chinese. The first lesson shows how an SSD reads a bit. | — | [v0.2.1](https://github.com/SheungYuPau/micro-whiteboard/releases/tag/v0.2.1) | <!-- 1501916163 -->
+| [research-archive](https://github.com/SheungYuPau/research-archive) · Research archive<br>Index and template for research reports, version history and citations. | — | — | <!-- 1501712446 -->
+| [unicode-text-check](https://github.com/SheungYuPau/unicode-text-check) · Text utility<br>Find hidden characters and unusual spacing, or compare two texts offline. | — | — | <!-- 1495797723 -->
+| [obsidian-branchwise-folder-map](https://github.com/SheungYuPau/obsidian-branchwise-folder-map) · Obsidian plugin<br>Explore links between notes alongside their folder hierarchy. | — | [1.2.0](https://github.com/SheungYuPau/obsidian-branchwise-folder-map/releases/tag/1.2.0) | <!-- 1500715821 -->
+| [obsidian-quiet-folio](https://github.com/SheungYuPau/obsidian-quiet-folio) · Obsidian plugin<br>Read files, edit text and browse archives offline in a vault. | — | [1.1.1](https://github.com/SheungYuPau/obsidian-quiet-folio/releases/tag/1.1.1) | <!-- 1500715249 -->
+| [taskglance-android](https://github.com/SheungYuPau/taskglance-android) · Android app<br>View task snapshots in a side panel, widget, notification or Quick Settings tile. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/taskglance-android/releases/tag/v0.2.0-alpha.1) | <!-- 1507252995 -->
+| [dotlab-android](https://github.com/SheungYuPau/dotlab-android) · Android experiment<br>Edit local notes, preview HTML or grant a paired tool temporary access. Use synthetic data only. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/dotlab-android/releases/tag/v0.2.0-alpha.1) | <!-- 1509194398 -->
+| [mitnc-r1](https://github.com/SheungYuPau/mitnc-r1) · License fork<br>Adds the R1 rider used here to the-shop/mitnc, with templates and checks. | — | — | <!-- 1511270439 -->
+| [robotic](https://github.com/SheungYuPau/robotic) · Data fork<br>Preserves network address snapshots from the geri4 fork of LEXUGE&#8217;s robotic project. | — | — | <!-- 1511272283 -->
 <!-- projects:end -->
 
 ## License and permitted use

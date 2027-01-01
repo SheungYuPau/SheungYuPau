@@ -1,15 +1,42 @@
 {
   "original": {
-    "1501916163": ["Lesson in Chinese", "See how an SSD reads one bit in four interactive steps."],
-    "1501712446": ["Research", "Index and citation template for research reports."],
-    "1495797723": ["Text tool", "Find hidden Unicode characters and compare two texts offline."],
-    "1500715821": ["Obsidian plugin", "Map note links across folders in a vault."],
-    "1500715249": ["Obsidian plugin", "Read documents and inspect archives offline in a vault."],
-    "1507252995": ["Android app", "Check task snapshots in a widget or the notification shade."],
-    "1509194398": ["Android app", "Test Markdown edits and HTML previews with fictional data."]
+    "1501916163": {
+      "en": ["Interactive lessons", "Explore technical concepts in Chinese. The first lesson shows how an SSD reads a bit."],
+      "zh": ["互动教学", "用中文分步探索技术原理。首课演示 SSD 怎样读出一个比特。"]
+    },
+    "1501712446": {
+      "en": ["Research archive", "Index and template for research reports, version history and citations."],
+      "zh": ["研究档案", "提供研究报告索引和项目模板，记录证据、版本和引用方式。"]
+    },
+    "1495797723": {
+      "en": ["Text utility", "Find hidden characters and unusual spacing, or compare two texts offline."],
+      "zh": ["文本工具", "离线检查隐藏字符和异常空白，或对比两份文本。"]
+    },
+    "1500715821": {
+      "en": ["Obsidian plugin", "Explore links between notes alongside their folder hierarchy."],
+      "zh": ["Obsidian 插件", "在文件夹层级中查看笔记之间的链接。"]
+    },
+    "1500715249": {
+      "en": ["Obsidian plugin", "Read files, edit text and browse archives offline in a vault."],
+      "zh": ["Obsidian 插件", "在笔记库中离线阅读文档、编辑文本和浏览压缩包。"]
+    },
+    "1507252995": {
+      "en": ["Android app", "View task snapshots in a side panel, widget, notification or Quick Settings tile."],
+      "zh": ["Android 应用", "通过侧边栏、桌面组件、通知或快捷设置磁贴查看任务快照。"]
+    },
+    "1509194398": {
+      "en": ["Android experiment", "Edit local notes, preview HTML or grant a paired tool temporary access. Use synthetic data only."],
+      "zh": ["Android 实验应用", "编辑本地笔记、预览 HTML，也可向已配对工具限时授权。仅用虚构测试数据。"]
+    }
   },
   "fork": {
-    "1511270439": ["License", "Adaptation of the-shop/mitnc with the R1 rider used here."],
-    "1511272283": ["Preservation", "Network snapshots from geri4/robotic, originally by LEXUGE."]
+    "1511270439": {
+      "en": ["License", "Adds the R1 rider used here to the-shop/mitnc, with templates and checks."],
+      "zh": ["许可", "基于 the-shop/mitnc，提供本主页采用的 R1 附加条款、模板和校验工具。"]
+    },
+    "1511272283": {
+      "en": ["Data", "Preserves network address snapshots from the geri4 fork of LEXUGE’s robotic project."],
+      "zh": ["历史保全", "保留 geri4/robotic 的历史网络地址数据，原项目作者为 LEXUGE。"]
+    }
   }
 }

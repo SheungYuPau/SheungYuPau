@@ -38,9 +38,11 @@ class Index(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.file = self.root / "README.md"
-        self.file.write_bytes(b"Intro\r\n" + p.START + b"\r\n" + p.END + b"\r\nRights\r\n")
+        self.zh = self.root / "README.zh-CN.md"
+        self.zh.write_bytes(b"[English](README.md)\n" + p.START + b"\n" + p.END + b"\nRights\n")
+        self.file.write_bytes(b"[Chinese](README.zh-CN.md)\r\nIntro\r\n" + p.START + b"\r\n" + p.END + b"\r\nRights\r\n")
         self.catalog = self.root / "projects.json"
-        self.catalog.write_text('{"original":{"7":["Tool","Check text."]},"fork":{}}')
+        self.catalog.write_text('{"original":{"7":{"en":["Tool","Check text."],"zh":["工具","检查文本。"]}},"fork":{}}')
         self.repos = [repo(1193463313, p.OWNER), repo()]
         self.records = []
         self.requests = []
@@ -67,9 +69,9 @@ class Index(unittest.TestCase):
         return self.file.read_text()
 
     def unchanged_error(self, mode="write"):
-        before = self.file.read_bytes()
+        before = self.file.read_bytes(), self.zh.read_bytes()
         self.cli(mode, 2)
-        self.assertEqual(before, self.file.read_bytes())
+        self.assertEqual(before, (self.file.read_bytes(), self.zh.read_bytes()))
 
     def test_idempotent_preserves_manual_bytes(self):
         before = self.file.read_bytes()
@@ -77,7 +79,7 @@ class Index(unittest.TestCase):
         self.assertEqual(self.file.read_bytes(), before)
         self.cli()
         result = self.file.read_bytes()
-        self.assertTrue(result.startswith(b"Intro\r\n" + p.START + b"\r\n"))
+        self.assertTrue(result.startswith(b"[Chinese](README.zh-CN.md)\r\nIntro\r\n" + p.START + b"\r\n"))
         self.assertTrue(result.endswith(b"\r\n" + p.END + b"\r\nRights\r\n"))
         self.assertNotIn(b"\n", result.replace(b"\r\n", b""))
         with patch.object(p.os, "replace") as replace:
@@ -91,14 +93,15 @@ class Index(unittest.TestCase):
         result = self.cli()
         self.assertIn("Unclassified fork · archived", result)
         self.assertIn("Check text. | — | — |", result)
-        self.assertNotIn("BAD", result)
+        self.assertIn("待分类（fork） · 已归档", self.zh.read_text())
+        self.assertNotIn("BAD", result + self.zh.read_text())
         self.assertNotIn(f"{p.OWNER}/{p.OWNER}", result)
         self.assertEqual(2, sum("/releases?" in path for path in self.requests))
 
     def test_public_only(self):
         self.repos += [repo(10, "BAD-a", private=True), repo(11, "BAD-b", visibility="internal"),
                        repo(12, "BAD-c", visibility="private")]
-        self.assertNotIn("BAD", self.cli())
+        self.assertNotIn("BAD", self.cli() + self.zh.read_text())
         self.assertNotIn("BAD", str(self.requests))
 
     def test_date_order_not_tag_order_and_flags_not_spelling(self):
@@ -120,11 +123,14 @@ class Index(unittest.TestCase):
     def test_withdrawal_deletion_and_preview_only(self):
         self.records = [release(2, "next", 2, True), release()]
         self.assertIn("[v1](", self.cli())
+        self.assertNotIn(p.NO_REGULAR["zh"], self.zh.read_text())
         self.records[1]["draft"] = True
         self.assertIn("| — | [next](", self.cli())
+        self.assertIn(p.NO_REGULAR["zh"], self.zh.read_text())
+        self.assertIn("| — | [next](", self.zh.read_text())
         self.records.clear()
         self.assertIn("| — | — |", self.cli())
-        self.assertNotIn("[next](", self.file.read_text())
+        self.assertNotIn("[next](", self.file.read_text() + self.zh.read_text())
 
     def test_prune_does_not_refresh_remaining_cells(self):
         self.repos.append(repo(8, "old"))
@@ -135,7 +141,7 @@ class Index(unittest.TestCase):
         self.requests.clear()
         self.records = [release()]
         result = self.cli("prune")
-        self.assertNotIn("old", result)
+        self.assertNotIn("old", result + self.zh.read_text())
         self.assertIn("Check text. | — | — |", result)
         self.assertFalse(any("/releases?" in path for path in self.requests))
         self.get.side_effect = HTTPError("BAD", 429, "BAD", {}, None)
@@ -243,7 +249,7 @@ class Index(unittest.TestCase):
         self.count = 1
         self.repos[-1].update(private=True, visibility="private")
         self.requests.clear()
-        self.assertNotIn("renamed", self.cli("prune"))
+        self.assertNotIn("renamed", self.cli("prune") + self.zh.read_text())
         self.assertNotIn("renamed", self.cli())
         self.assertNotIn("renamed", str(self.requests))
 
@@ -268,13 +274,51 @@ class Index(unittest.TestCase):
         self.cli("write", 2)
         self.assertEqual(self.file.read_bytes(), b"Manual edit")
 
+    def test_pair_rejects_drift_without_fetching(self):
+        self.records = [release(tag="v1")]
+        self.cli()
+        self.assertEqual(sum("/releases?" in url for url in self.requests), 1)
+        original = self.zh.read_text()
+        self.requests.clear()
+        self.cli("pair")
+        for target in ("[v1]", "/tag/v1", "<!-- 7 -->", "README.md", "最新正式版"):
+            self.zh.write_text(original.replace(target, "BAD"))
+            self.unchanged_error("pair")
+        self.assertEqual(self.requests, [])
+        self.cli("check", 1)
+        self.cli()
+        self.assertEqual(original, self.zh.read_text())
+        self.assertTrue(original.endswith("\nRights\n"))
+
+    def test_second_file_error_rolls_back_first(self):
+        replace = p.os.replace
+        def failing(source, target):
+            if target == self.zh:
+                raise OSError("BAD")
+            replace(source, target)
+        with patch.object(p.os, "replace", side_effect=failing) as calls:
+            self.unchanged_error()
+            self.assertEqual(calls.call_count, 3)
+
+    def test_missing_translation_or_marker_fails_both(self):
+        self.cli()
+        self.catalog.write_text('{"original":{"7":{"en":["Tool","BAD"]}},"fork":{}}')
+        self.unchanged_error()
+        self.zh.write_bytes(self.zh.read_bytes().replace(p.END, b""))
+        self.get.reset_mock()
+        self.unchanged_error("prune")
+        self.unchanged_error()
+        self.get.assert_not_called()
+
     def test_public_template_and_notices(self):
-        readme = (p.ROOT / "README.md").read_bytes()
-        self.assertEqual(readme.count(p.START), 1)
-        self.assertEqual(readme.count(p.END), 1)
-        footer = readme.split(p.END)[1]
-        for link in (b"(LICENSE)", b"(docs/AI-USE-NOTICE.md)", b"(docs/ai-usage.json)"):
-            self.assertIn(link, footer)
+        for name, other in [("README.md", "README.zh-CN.md"), ("README.zh-CN.md", "README.md")]:
+            readme = (p.ROOT / name).read_bytes()
+            self.assertEqual(readme.count(p.START), 1)
+            self.assertEqual(readme.count(p.END), 1)
+            self.assertIn(f"]({other})".encode(), readme.split(p.START)[0])
+            footer = readme.split(p.END)[1]
+            for link in (b"(LICENSE)", b"(docs/AI-USE-NOTICE.md)", b"(docs/ai-usage.json)"):
+                self.assertIn(link, footer)
         license_text = (p.ROOT / "LICENSE").read_text()
         notice = json.loads((p.ROOT / "docs/ai-usage.json").read_text())
         self.assertEqual(notice, json.JSONDecoder().raw_decode(license_text[license_text.index("{"):])[0])
