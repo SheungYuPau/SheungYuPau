@@ -13,7 +13,7 @@
 <!-- projects:start -->
 | 项目 | 最新正式版 | 最新预发行版 |
 | --- | --- | --- |
-| [assistant-field-guide](https://github.com/SheungYuPau/assistant-field-guide) · 双语指南 · 原创<br>独立编写的 ChatGPT 使用指南，按任务提供操作示例和结果核验方法。 | [v3.0.0](https://github.com/SheungYuPau/assistant-field-guide/releases/tag/v3.0.0) | [v3.0.0-rc.1](https://github.com/SheungYuPau/assistant-field-guide/releases/tag/v3.0.0-rc.1) | <!-- 1521254855 -->
+| [assistant-field-guide](https://github.com/SheungYuPau/assistant-field-guide) · 双语指南 · 原创<br>独立编写的 ChatGPT 使用指南，按任务提供操作示例和结果核验方法。 | [v3.1.0](https://github.com/SheungYuPau/assistant-field-guide/releases/tag/v3.1.0) | [v3.0.0-rc.1](https://github.com/SheungYuPau/assistant-field-guide/releases/tag/v3.0.0-rc.1) | <!-- 1521254855 -->
 | [dotlab-android](https://github.com/SheungYuPau/dotlab-android) · Android 实验应用 · 原创<br>编辑本地笔记、预览 HTML，也可向已配对工具限时授权。仅用虚构测试数据。 | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/dotlab-android/releases/tag/v0.2.0-alpha.1) | <!-- 1509194398 -->
 | [micro-whiteboard](https://github.com/SheungYuPau/micro-whiteboard) · 互动教学 · 原创<br>用中文分步探索技术原理。首课演示 SSD 怎样读出一个比特。 | — | [v0.2.1](https://github.com/SheungYuPau/micro-whiteboard/releases/tag/v0.2.1) | <!-- 1501916163 -->
 | [taskglance-android](https://github.com/SheungYuPau/taskglance-android) · Android 应用 · 原创<br>通过侧边栏、桌面组件、通知或快捷设置磁贴查看任务快照。 | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/taskglance-android/releases/tag/v0.2.0-alpha.1) | <!-- 1507252995 -->
