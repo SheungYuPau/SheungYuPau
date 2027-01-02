@@ -130,6 +130,13 @@ def literal(value):
     return "".join(c if c.isalnum() or c in " .,-/，。、" else f"&#{ord(c)};" for c in value)
 
 
+@dataclass(frozen=True)
+class ReleaseSummary:
+    newest: datetime | None
+    regular: str
+    preview: str
+
+
 def releases(repo):
     latest = {}
     base = WEB + repo.name + "/releases/tag/"
@@ -152,34 +159,43 @@ def releases(repo):
         entry = (published, r["id"], link)
         if channel not in latest or entry > latest[channel]:
             latest[channel] = entry
-    return [latest[c][2] if c in latest else "—" for c in (False, True)]
+    newest = max((entry[0] for entry in latest.values()), default=None)
+    regular, preview = (latest[c][2] if c in latest else "—" for c in (False, True))
+    return ReleaseSummary(newest, regular, preview)
 
 
 def render(repos, catalog):
     originals, forks = catalog["original"], catalog["fork"]
     require(isinstance(originals, dict) and isinstance(forks, dict))
     require(originals.keys().isdisjoint(forks))
-    order = {int(key): i for i, key in enumerate([*originals, *forks])}
+    # One pass over the public releases serves both languages and the sort.
+    summaries = {r.id: releases(r) for r in repos.values()}
 
-    def rank(repo):
-        return repo.fork, order.get(repo.id, len(order)), repo.name.lower()
+    def by_publication(repo):
+        newest = summaries[repo.id].newest
+        return newest is not None, newest
 
+    # The stable second sort retains name order for ties and unreleased projects.
+    ordered = sorted(repos.values(), key=lambda r: r.name.lower())
+    ordered.sort(key=by_publication, reverse=True)
     rows = {lang: [] for lang in FILES}
-    for repo in sorted(repos.values(), key=rank):
+    for repo in ordered:
         group = forks if repo.fork else originals
         entry = group.get(str(repo.id), UNKNOWN)
         require(isinstance(entry, dict) and entry.keys() == FILES.keys())
         title = f"[{literal(repo.name)}]({WEB}{repo.name})"
-        regular, preview = releases(repo)  # Once per repository, shared by both pages.
+        summary = summaries[repo.id]
         for lang in FILES:
             require(isinstance(entry[lang], list) and len(entry[lang]) == 2)
             category, purpose = map(literal, entry[lang])
             if repo.fork:
                 category += " fork" if lang == "en" else "（fork）"
+            elif str(repo.id) in originals:
+                category += " · original" if lang == "en" else " · 原创"
             if repo.archived:
                 category += " · archived" if lang == "en" else " · 已归档"
             rows[lang].append(f"| {title} · {category}<br>{purpose} "
-                              f"| {regular} | {preview} | <!-- {repo.id} -->\n")
+                              f"| {summary.regular} | {summary.preview} | <!-- {repo.id} -->\n")
     return {lang: table(lang, values) for lang, values in rows.items()}
 
 

@@ -1,5 +1,9 @@
 {
   "original": {
+    "1521254855": {
+      "en": ["Bilingual guide", "An independent ChatGPT guide with worked examples and ways to check results."],
+      "zh": ["双语指南", "独立编写的 ChatGPT 使用指南，按任务提供操作示例和结果核验方法。"]
+    },
     "1501916163": {
       "en": ["Interactive lessons", "Explore technical concepts in Chinese. The first lesson shows how an SSD reads a bit."],
       "zh": ["互动教学", "用中文分步探索技术原理。首课演示 SSD 怎样读出一个比特。"]

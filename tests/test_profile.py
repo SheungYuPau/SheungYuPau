@@ -25,10 +25,10 @@ def repo(key=7, name="demo", **changes):
                 **changes)
 
 
-def release(key=1, tag="v1", day=1, pre=False, **changes):
+def release(key=1, tag="v1", day=1, pre=False, project="demo", **changes):
     return dict({"id": key, "draft": False, "prerelease": pre, "tag_name": tag,
                  "published_at": f"2026-01-{day:02}T12:00:00Z", "name": "BAD",
-                 "html_url": p.WEB + "demo/releases/tag/" + quote(tag, safe="")},
+                 "html_url": p.WEB + project + "/releases/tag/" + quote(tag, safe="")},
                 **changes)
 
 
@@ -45,6 +45,7 @@ class Index(unittest.TestCase):
         self.catalog.write_text('{"original":{"7":{"en":["Tool","Check text."],"zh":["工具","检查文本。"]}},"fork":{}}')
         self.repos = [repo(1193463313, p.OWNER), repo()]
         self.records = []
+        self.by_repo = {}
         self.requests = []
         self.count = 2
         mock = patch.object(p, "get", side_effect=self.api)
@@ -59,7 +60,7 @@ class Index(unittest.TestCase):
             return self.repos, ""
         self.assertTrue(path.startswith("/repos/" + p.OWNER + "/"))
         self.assertIn("/releases?per_page=100&page=1", path)
-        return self.records, ""
+        return self.by_repo.get(path.split("/")[3], self.records), ""
 
     def cli(self, mode="write", code=0):
         out = io.StringIO()
@@ -103,6 +104,88 @@ class Index(unittest.TestCase):
                        repo(12, "BAD-c", visibility="private")]
         self.assertNotIn("BAD", self.cli() + self.zh.read_text())
         self.assertNotIn("BAD", str(self.requests))
+
+    def assert_order(self, *expected):
+        self.cli("pair")
+        for lang, path in (("en", self.file), ("zh", self.zh)):
+            body = path.read_text().split("<!-- projects:start -->\n")[1].split("<!-- projects:end -->")[0]
+            self.assertEqual([key for key, _ in p.signature(lang, body)], list(expected))
+
+    def test_order_across_forks_channels_and_unreleased(self):
+        self.repos.extend([repo(8, "Zulu", fork=True, archived=True),
+                           repo(9, "beta"), repo(10, "Alpine", fork=True), repo(11, "abc")])
+        self.count = len(self.repos)
+        self.records = [release(1, "v100", 1), release(2, "v2", 3, True)]
+        self.by_repo = {
+            "Zulu": [release(3, "v1", 4, project="Zulu")],
+            "beta": [release(4, "v900", 5, project="beta", draft=True)],
+            "Alpine": [],
+            "abc": [release(5, "v77", 2, project="abc")],
+        }
+        text = self.cli()
+        self.assert_order(8, 7, 11, 10, 9)
+        self.assertIn("Unclassified fork · archived", text)
+        self.assertIn("Tool · original", text)
+        self.assertIn("工具 · 原创", self.zh.read_text())
+        self.assertNotIn("v900", text)
+        self.assertEqual(sum("/releases?" in path for path in self.requests), 5)
+
+    def test_order_ties_ignore_api_order_catalog_and_pin_metadata(self):
+        self.repos.extend([repo(8, "zulu", pinned=True), repo(9, "alpha", fork=True)])
+        self.count = len(self.repos)
+        self.records = [release(50, "v1", 2)]
+        self.by_repo = {
+            "alpha": [release(1, "v2", pre=True, project="alpha",
+                              published_at="2026-01-02T20:00:00+08:00")],
+            "zulu": [release(99, "v99", 2, project="zulu")],
+        }
+        before = self.cli()
+        self.assert_order(9, 7, 8)
+        self.repos.reverse()
+        self.repos[1]["pinned"] = False
+        self.assertEqual(before, self.cli("check"))
+        self.repos[1]["pinned"] = True
+        catalog = json.loads(self.catalog.read_text())
+        new = {"en": ["Guide", "New examples."], "zh": ["指南", "新增示例。"]}
+        catalog["original"] = {"8": new, **catalog["original"]}
+        self.catalog.write_text(json.dumps(catalog))
+        self.assertIn("New examples.", self.cli())
+        self.assertIn("新增示例。", self.zh.read_text())
+        self.assert_order(9, 7, 8)
+        self.by_repo["zulu"].append(release(100, "v3", 4, True, project="zulu"))
+        self.assertIn("[v3](", self.cli())
+        self.assert_order(8, 9, 7)
+
+    def test_order_recomputed_on_withdrawal_and_channel_change(self):
+        self.repos.append(repo(8, "other"))
+        self.count += 1
+        self.by_repo["other"] = [release(1, "v5", 2, project="other")]
+        self.records = [release(2, "v1", 1), release(3, "v2", 3, True)]
+        self.cli()
+        self.assert_order(7, 8)
+        self.records[1]["draft"] = True
+        self.assertNotIn("[v2](", self.cli())
+        self.assert_order(8, 7)
+        self.records[1].update(draft=False, prerelease=False)
+        self.assertRegex(self.cli(), r"\| \[v2\]\(.+?\) \| — \|")
+        self.assert_order(7, 8)
+        self.records.clear()
+        self.cli()
+        self.assert_order(8, 7)
+        self.by_repo["other"].clear()
+        self.cli()
+        self.assert_order(7, 8)
+
+    def test_order_failed_late_repo_preserves_both_snapshots(self):
+        self.repos.append(repo(8, "zulu"))
+        self.count += 1
+        self.by_repo["zulu"] = [release(1, "v5", 2, project="zulu")]
+        self.cli()
+        self.assert_order(8, 7)
+        self.records = [release(2, "v7", 3)]
+        self.by_repo["zulu"] = [release(project="zulu", published_at=None)]
+        self.unchanged_error()
+        self.assert_order(8, 7)
 
     def test_date_order_not_tag_order_and_flags_not_spelling(self):
         self.records = [release(7, "v99", 1), release(6, "3.0", 5, True),
