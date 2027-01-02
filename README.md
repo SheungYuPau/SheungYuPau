@@ -11,8 +11,6 @@ For me, human–AI collaboration means **Intelligence Augmentation** (智能增�
 My original projects come first, followed by forks. The [release columns](docs/MAINTENANCE.md#release-selection) use GitHub’s publication dates and pre-release flag. A dash means no public release in that column.
 
 <!-- projects:start -->
-**None of the listed projects has a regular release yet.**
-
 | Project | Latest regular release | Latest pre-release |
 | --- | --- | --- |
 | [micro-whiteboard](https://github.com/SheungYuPau/micro-whiteboard) · Interactive lessons<br>Explore technical concepts in Chinese. The first lesson shows how an SSD reads a bit. | — | [v0.2.1](https://github.com/SheungYuPau/micro-whiteboard/releases/tag/v0.2.1) | <!-- 1501916163 -->
@@ -22,6 +20,7 @@ My original projects come first, followed by forks. The [release columns](docs/M
 | [obsidian-quiet-folio](https://github.com/SheungYuPau/obsidian-quiet-folio) · Obsidian plugin<br>Read files, edit text and browse archives offline in a vault. | — | [1.1.1](https://github.com/SheungYuPau/obsidian-quiet-folio/releases/tag/1.1.1) | <!-- 1500715249 -->
 | [taskglance-android](https://github.com/SheungYuPau/taskglance-android) · Android app<br>View task snapshots in a side panel, widget, notification or Quick Settings tile. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/taskglance-android/releases/tag/v0.2.0-alpha.1) | <!-- 1507252995 -->
 | [dotlab-android](https://github.com/SheungYuPau/dotlab-android) · Android experiment<br>Edit local notes, preview HTML or grant a paired tool temporary access. Use synthetic data only. | — | [v0.2.0-alpha.1](https://github.com/SheungYuPau/dotlab-android/releases/tag/v0.2.0-alpha.1) | <!-- 1509194398 -->
+| [assistant-field-guide](https://github.com/SheungYuPau/assistant-field-guide) · Unclassified<br>Purpose pending review. | [v3.0.0](https://github.com/SheungYuPau/assistant-field-guide/releases/tag/v3.0.0) | [v3.0.0-rc.1](https://github.com/SheungYuPau/assistant-field-guide/releases/tag/v3.0.0-rc.1) | <!-- 1521254855 -->
 | [mitnc-r1](https://github.com/SheungYuPau/mitnc-r1) · License fork<br>Adds the R1 rider used here to the-shop/mitnc, with templates and checks. | — | — | <!-- 1511270439 -->
 | [robotic](https://github.com/SheungYuPau/robotic) · Data fork<br>Preserves network address snapshots from the geri4 fork of LEXUGE&#8217;s robotic project. | — | — | <!-- 1511272283 -->
 <!-- projects:end -->
